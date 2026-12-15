@@ -1,36 +1,37 @@
 # ai-log-triage
 
-AI-powered support triage: feed logs or a ticket description, get a probable cause, severity, and next steps. Runs locally with Ollama (no log data leaves the machine).
+A small script that sends a log snippet to a local LLM (Ollama) and asks for a triage summary: what happened, severity, likely cause, and what to check next.
 
-## What it does
-- Summarizes noisy error logs and suggests likely root cause + next Linux commands for a support engineer.
+The point is to speed up the first look at noisy logs — not to auto-fix anything.
 
-## Tech stack
-- Python
-- Ollama (local LLM, default) — OpenAI-compatible endpoint optional
-- stdlib / requests
+## How it works
+- reads a log file
+- redacts obvious IPs/secrets before building the prompt
+- calls a local Ollama model and prints a structured response
 
-## Key features
-- `python triage.py --file app.log` -> structured output (summary, likely cause, severity, suggested commands)
-- Versioned prompt template
-- Basic redaction of IPs/secrets before sending to model
-- Sample logs included
-
-## Quick start
+## Setup
 ```bash
-# install Ollama and pull a model
+# install Ollama (https://ollama.com) then:
 ollama pull llama3.2
-python triage.py --file samples/app.log
 ```
 
-## Safety / limits
-- Local-first to avoid data leakage; human verifies before running commands.
-- LLM output can be wrong — treat as a hint, not authority.
+## Usage
+```bash
+python3 triage.py --file samples/app.log
+python3 triage.py --file /var/log/syslog --model llama3.2
+```
 
-## README outline / next
-- [ ] add triage.py + prompt template
-- [ ] sample input/output
-- [ ] redaction rules
+## Demo (no LLM needed)
+```bash
+python3 triage.py --demo
+```
+This checks prompt building + redaction on the sample log (so you can see what gets sent).
 
-## Resume bullet
-Built a local-LLM log/ticket triage tool (Ollama, Python) that summarizes errors and suggests next-step Linux commands, cutting initial triage effort.
+## Safety notes
+- runs against a local model by default so logs don't leave the machine
+- output is a hint — verify against actual logs/metrics before taking action
+- redaction is basic (IPs + common secret patterns); review before using on sensitive data
+
+## Files
+- `triage.py` — CLI
+- `samples/app.log` — example input
