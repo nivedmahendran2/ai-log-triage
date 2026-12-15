@@ -50,7 +50,7 @@ def demo():
     # self-check: prompt contains the redacted log and the required headings
     assert "SUMMARY:" in prompt and "LIKELY_CAUSE:" in prompt
     assert "<IP>" in prompt, "IP should be redacted"
-    assert "secret=<REDACTED>" in prompt.lower() or "password=<REDACTED>" in prompt.lower()
+    assert "secret=<redacted>" in prompt.lower() or "password=<redacted>" in prompt.lower()
     assert "connection refused" in prompt.lower()
     print("== built prompt (preview) ==")
     print(prompt[:500] + "...\n")
