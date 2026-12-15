@@ -21,6 +21,13 @@ LOG:
 {log}
 """
 
+SAMPLE = """2026-06-10T10:01:01Z app[200]: ERROR connection refused to db at 10.0.0.5:5432
+2026-06-10T10:01:02Z app[200]: ERROR connection refused to db at 10.0.0.5:5432
+2026-06-10T10:01:03Z app[200]: WARN retrying (attempt 3)
+2026-06-10T10:01:04Z app[200]: CRITICAL shutting down: cannot connect to database
+2026-06-10T10:01:04Z app[200]: env=prod password=SuperSecret123 token=abc.def.ghi
+"""
+
 def redact(text):
     text = re.sub(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", "<IP>", text)  # IPv4
     text = re.sub(r"(?i)(password|token|secret|api[_-]?key)\s*[:=]\s*\S+", r"\1=<REDACTED>", text)
@@ -39,8 +46,7 @@ def call_ollama(prompt, model, host):
         return json.loads(r.read().decode())["response"]
 
 def demo():
-    sample = open(os.path.join(os.path.dirname(__file__), "samples/app.log")).read()
-    prompt = build_prompt(sample)
+    prompt = build_prompt(SAMPLE)
     # self-check: prompt contains the redacted log and the required headings
     assert "SUMMARY:" in prompt and "LIKELY_CAUSE:" in prompt
     assert "<IP>" in prompt, "IP should be redacted"
