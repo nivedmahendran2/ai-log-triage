@@ -35,3 +35,20 @@ This checks prompt building + redaction on the sample log (so you can see what g
 ## Files
 - `triage.py` — CLI
 - `samples/app.log` — example input
+
+## Sample output (from `--demo`)
+
+```
+== built prompt (preview) ==
+You are a Linux/support triage assistant.
+Given the log/ticket text, reply in this exact format:
+SUMMARY: <one line>
+SEVERITY: <low|medium|high|critical>
+LIKELY_CAUSE: <one line>
+NEXT_STEPS:
+- <command or action>
+- <command or action>
+- <command or action>
+
+self-test: PASS (prompt built, secrets redacted)
+```
